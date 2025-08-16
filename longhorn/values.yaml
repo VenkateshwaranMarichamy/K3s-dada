@@ -1,0 +1,47 @@
+#allows Longhorn components to be scheduled on tainted nodes that are marked as dedicated for storage.
+global:
+  tolerations:
+  - key: "dedicated"
+    operator: "Equal"
+    value: "longhorn"
+    effect: "NoSchedule"
+
+defaultSettings:
+  #specifies the default storage path where Longhorn stores volume data on each node.
+  #defaultDataPath: /var/lib/longhorn
+  #Determines whether Longhorn automatically creates a default disk on nodes with a specific label.
+  createDefaultDiskLabeledNodes: true
+  #Allows Longhorn to run on nodes that have specific taints.
+  taintToleration: "dedicated=longhorn:NoSchedule"
+persistence:
+  #Sets the default number of replicas for Longhorn volumes.
+  defaultClassReplicaCount: 1
+  #Defines whether Longhorn is the default StorageClass.
+  #Want Longhorn to manage all PVCs? Keep defaultClass: true.
+  #defaultClass: true
+  #Specifies what happens to volumes when a PersistentVolumeClaim (PVC) is deleted
+  reclaimPolicy: Retain
+
+#core Longhorn management service
+longhornManager:
+  nodeSelector:
+    longhorn: storage
+
+#CSI driver
+longhornDriver:
+  nodeSelector:
+    longhorn: storage
+
+#Longhorn web UI 
+longhornUI:
+  nodeSelector:
+    longhorn: storage
+
+csi:
+    #  CSI attacher binds volumes to pods
+    attacherReplicaCount: 2
+    # creates volumes dynamically when a PVC is requested.
+    provisionerReplicaCount: 2
+    # CSI resizer handles volume expansion.
+    resizerReplicaCount: 2
+

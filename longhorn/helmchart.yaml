@@ -1,0 +1,25 @@
+apiVersion: helm.cattle.io/v1
+kind: HelmChart
+metadata:
+  name: longhorn
+  namespace: kube-system
+spec:
+  chart: longhorn
+  version: 1.5.1
+  repo: https://charts.longhorn.io
+  targetNamespace: longhorn-system
+  valuesContent: |-
+    defaultSettings:
+      defaultDataPath: /var/lib/longhorn
+      createDefaultDiskLabeledNodes: true
+      defaultReplicaCount: 2
+      defaultDataLocality: best-effort
+    
+    persistence:
+      defaultClassReplicaCount: 2
+      defaultClass: true
+      reclaimPolicy: Retain
+
+    longhornManager:
+      nodeSelector:
+        longhorn: storage
