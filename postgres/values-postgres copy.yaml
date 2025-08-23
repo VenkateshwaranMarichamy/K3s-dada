@@ -1,0 +1,26 @@
+global:
+  storageClass: "longhorn-database"
+
+primary:
+  persistence:
+    enabled: true
+    storageClass: "longhorn-database"
+    size: 100Gi     # editable size for Postgres data PVC
+  resources:
+    requests:
+      memory: 512Mi
+      cpu: 250m
+    limits:
+      memory: 1Gi
+      cpu: 500m
+
+replica:
+  replicaCount: 0   # set >0 if you want HA replicas
+
+postgresqlUsername: postgres
+postgresqlPassword: venkat@postgres   # change me
+postgresqlDatabase: mydb
+
+service:
+  type: ClusterIP
+  port: 5432

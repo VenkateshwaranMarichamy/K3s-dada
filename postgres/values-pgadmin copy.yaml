@@ -1,0 +1,21 @@
+persistence:
+  enabled: true
+  storageClass: "longhorn-database"
+  accessMode: ReadWriteOnce
+  size: 5Gi
+
+env:
+  email: "admin@example.com"      # pgAdmin login
+  password: "mypgadminpassword"   # pgAdmin password
+
+service:
+  type: ClusterIP
+  port: 80
+
+resources:
+  requests:
+    memory: 256Mi
+    cpu: 100m
+  limits:
+    memory: 512Mi
+    cpu: 250m

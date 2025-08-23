@@ -1,0 +1,38 @@
+defaultSettings:
+  defaultDataPath: /var/lib/longhorn
+  createDefaultDiskLabeledNodes: true
+  defaultReplicaCount: 1
+  defaultDataLocality: best-effort
+  autoSalvage: false
+  replicaNodeLevelSoftAntiAffinity: false
+
+persistence:
+  defaultClassReplicaCount: 1
+  defaultClass: false
+  reclaimPolicy: Retain
+
+csi:
+  attacherReplicaCount: 1
+  provisionerReplicaCount: 1
+  resizerReplicaCount: 1
+
+# Global tolerations (so pods can run on your tainted node)
+global:
+  tolerations:
+    - key: dedicated
+      operator: Equal
+      value: longhorn
+      effect: NoSchedule
+      
+# Ensure Longhorn components run only on nodes with longhorn=true
+longhornManager:
+  nodeSelector:
+    longhorn: "true"
+
+longhornDriver:
+  nodeSelector:
+    longhorn: "true"
+
+longhornUI:
+  nodeSelector:
+    longhorn: "true"

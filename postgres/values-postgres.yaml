@@ -1,0 +1,138 @@
+# PostgreSQL Helm values.yaml for Bitnami PostgreSQL chart
+# Usage: helm install postgres bitnami/postgresql -f values.yaml -n database
+
+## Global parameters
+global:
+  postgresql:
+    auth:
+      postgresPassword: "venkat@postgres"
+      username: "appuser"
+      password: "appuser@postgres"
+      database: "postgres"
+  storageClass: "longhorn-database"  # Use your custom StorageClass
+
+## PostgreSQL Primary configuration
+primary:
+  # Persistence configuration
+  persistence:
+    enabled: true
+    storageClass: "longhorn-database"  # Your custom StorageClass with database disk tag
+    accessModes:
+      - ReadWriteOnce
+    size: 100Gi
+    annotations: {}
+    selector: {}
+    
+  # Resource configuration
+  resources:
+    limits:
+      memory: 1Gi
+      cpu: 500m
+    requests:
+      memory: 256Mi
+      cpu: 200m
+      
+  # Security context
+  securityContext:
+    enabled: true
+    fsGroup: 1001
+    runAsUser: 1001
+    
+  # Pod security context
+  podSecurityContext:
+    enabled: true
+    fsGroup: 1001
+    
+  # Service configuration for cluster-internal access
+  service:
+    type: ClusterIP  # Internal cluster access only
+    ports:
+      postgresql: 5432
+    annotations: {}
+    
+  # PostgreSQL configuration
+  extendedConfiguration: |
+    # Performance tuning for your workload
+    shared_buffers = 256MB
+    effective_cache_size = 1GB
+    maintenance_work_mem = 64MB
+    checkpoint_completion_target = 0.9
+    wal_buffers = 16MB
+    default_statistics_target = 100
+    random_page_cost = 1.1
+    effective_io_concurrency = 200
+    # Logging
+    log_statement = 'all'
+    log_duration = on
+    log_min_duration_statement = 1000
+    
+  # Init containers (optional)
+  initContainers: []
+  
+  # Sidecar containers (optional)  
+  sidecars: []
+
+## PostgreSQL read-only replicas (disabled for single node setup)
+readReplicas:
+  replicaCount: 0  # Disabled since you don't have HA
+
+## Metrics configuration (optional - enable if you want monitoring)
+metrics:
+  enabled: false
+  # Uncomment below if you want to enable metrics
+  # enabled: true
+  # serviceMonitor:
+  #   enabled: true
+  #   namespace: database
+  # resources:
+  #   limits:
+  #     cpu: 250m
+  #     memory: 256Mi
+  #   requests:
+  #     cpu: 250m
+  #     memory: 256Mi
+
+## Network Policy (optional - for additional security)
+networkPolicy:
+  enabled: false
+  # Uncomment and configure if you need network policies
+  # enabled: true
+  # allowExternal: false
+  # ingressNSMatchLabels: {}
+  # ingressNSPodMatchLabels: {}
+
+## PostgreSQL configuration
+postgresql:
+  # Database configuration
+  username: "appuser"
+  database: "postgres"
+  
+  # Connection configuration  
+  postgresqlConfiguration:
+    listen_addresses: '*'
+    max_connections: 200
+    shared_buffers: '256MB'
+    
+  # Replication (disabled for single node)
+  replication:
+    enabled: false
+
+## Volume Permissions (important for Longhorn)
+volumePermissions:
+  enabled: true
+  image:
+    registry: docker.io
+    repository: bitnami/os-shell
+    tag: 12-debian-12
+  resources:
+    limits:
+      cpu: 100m
+      memory: 128Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+      
+## Backup configuration (optional)
+# You can configure this later with Longhorn backup jobs
+backup:
+  enabled: false

@@ -1,15 +1,17 @@
 apiVersion: storage.k8s.io/v1
 kind: StorageClass
 metadata:
-  name: longhorn-zfs-retain
+  name: longhorn-database
   annotations:
     storageclass.kubernetes.io/is-default-class: "false"
 provisioner: driver.longhorn.io
 allowVolumeExpansion: true
 reclaimPolicy: Retain
-volumeBindingMode: WaitForFirstConsumer   # Wait until Pod is scheduled, then place volume
+volumeBindingMode: Immediate
 parameters:
-  numberOfReplicas: "1"                   # Safer: multiple copies across nodes
-  staleReplicaTimeout: "2880"             # 2 days
+  numberOfReplicas: "1"
+  staleReplicaTimeout: "2880" # 48 hours in minutes
+  fromBackup: ""
   fsType: "ext4"
-  dataLocality: "best-effort"             # Keep one replica local to Pod if possible
+  # Disk tag selector - only use disks tagged as 'database'
+  diskSelector: "database"

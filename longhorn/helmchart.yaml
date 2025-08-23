@@ -9,17 +9,42 @@ spec:
   repo: https://charts.longhorn.io
   targetNamespace: longhorn-system
   valuesContent: |-
+
+    # Global tolerations for dedicated storage nodes
+    global:
+      tolerations:
+      - key: "dedicated"
+        operator: "Equal"
+        value: "longhorn"
+        effect: "NoSchedule"
+
     defaultSettings:
+      # ZFS storage path
       defaultDataPath: /var/lib/longhorn
+      # Create default disk on labeled nodes
       createDefaultDiskLabeledNodes: true
-      defaultReplicaCount: 2
+      # Single replica for non-HA setup
+      defaultReplicaCount: 1
+      # Keep data local to minimize network overhead
       defaultDataLocality: best-effort
+      # Tolerate dedicated storage node taints
+      taintToleration: "dedicated=longhorn:NoSchedule"
+      # Disable auto-salvage to prevent data loss in single-node setup
+      autoSalvage: false
+      # Longer timeout for single node operations
+      replicaNodeLevelSoftAntiAffinity: false
     
     persistence:
-      defaultClassReplicaCount: 2
-      defaultClass: true
+      # Single replica for all storage classes
+      defaultClassReplicaCount: 1
+      # Don't make Longhorn default - we'll create custom storage class
+      defaultClass: false
+      # Retain volumes when PVCs are deleted
       reclaimPolicy: Retain
 
+    # Schedule Longhorn components only on storage node
     longhornManager:
       nodeSelector:
-        longhorn: storage
+        longhorn: "true"
+
+        

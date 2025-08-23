@@ -1,0 +1,19 @@
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: longhorn-zfs-database
+  annotations:
+    storageclass.kubernetes.io/is-default-class: "false"
+provisioner: driver.longhorn.io
+allowVolumeExpansion: true
+reclaimPolicy: Retain
+volumeBindingMode: Immediate   
+parameters:
+  numberOfReplicas: "1"
+  staleReplicaTimeout: "2880"
+  fsType: "ext4"
+  dataLocality: "strict-local"  # Ensure database stays on storage node
+  nodeSelector: "longhorn,true"
+  replicaAutoBalance: "disabled"
+  # Database optimized settings
+  diskSelector: "ssd,database"  # Tag your ZFS disk with these labels
